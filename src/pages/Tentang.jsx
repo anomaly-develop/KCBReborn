@@ -46,8 +46,7 @@ export default function Tentang() {
           <h1>HujanNusantara, prediksi hujan 8 kota</h1>
           <p className="lead">
             Aplikasi web statis untuk memprediksi curah hujan harian di delapan kota
-            Indonesia. Data 2022–2024, model machine learning, output JSON — tanpa server
-            backend.
+            Indonesia.
           </p>
         </div>
       </section>
@@ -61,11 +60,7 @@ export default function Tentang() {
           <dl className="info-grid">
             <div>
               <dt>Mata kuliah</dt>
-              <dd>Kecerdasan Buatan (ILK3107, 3 SKS)</dd>
-            </div>
-            <div>
-              <dt>Semester</dt>
-              <dd>5 · 2026/2027</dd>
+              <dd>Kecerdasan Buatan</dd>
             </div>
             <div>
               <dt>Dosen pengampu</dt>
@@ -94,7 +89,7 @@ export default function Tentang() {
       <section className="panel reveal reveal-d2">
         <div className="section-head">
           <h2>Anggota kelompok</h2>
-          <p className="muted">Pembagian tugas penyusunan — bukan daftar kosong template.</p>
+          <p className="muted">Pembagian tugas penyusunan.</p>
         </div>
         <ol className="member-list">
           {TUGAS.map((m) => (
@@ -123,10 +118,6 @@ export default function Tentang() {
           <li>
             <strong>Model</strong> — tiga algoritma dibandingkan; Gradient Boosting
             terpilih (R² 0,6346 pada data uji).
-          </li>
-          <li>
-            <strong>Web statis</strong> — prediksi diekspor ke JSON sehingga bisa
-            di-hosting di GitHub Pages tanpa server.
           </li>
         </ol>
       </section>
