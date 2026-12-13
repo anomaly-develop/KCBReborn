@@ -135,7 +135,7 @@ export default function Prediksi() {
           <h1>Cek risiko hujan di kotamu hari ini</h1>
           <p className="lead">
             Pilih kota dan tanggal berapa pun. Kalau tanggalnya di luar dataset, angka
-            diambil dari pola musiman hari yang sama di data latihan — bukan kosong.
+            berupa prediksi berdasarkan pola musiman tahun 2022-2024.
           </p>
         </div>
 
