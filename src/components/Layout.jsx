@@ -51,7 +51,14 @@ export default function Layout({ children }) {
         <div className="footer-inner">
           <div>
             <strong>HujanNusantara</strong>
-            <p>Tugas Besar Kecerdasan Buatan — prediksi curah hujan untuk mitigasi banjir.</p>
+            <p>
+              Tugas Besar Kecerdasan Buatan — prediksi curah hujan untuk mitigasi banjir.
+              Data latihan 8 Jan 2022–31 Des 2024; angka 2025 ke atas tidak diprediksi.
+            </p>
+            <p className="footer-meta">
+              © {new Date().getFullYear()} Kelompok HujanNusantara · ILK3107 · hosting
+              GitHub Pages
+            </p>
           </div>
           <div className="footer-team">
             <span className="caption">Kelompok</span>
@@ -61,7 +68,7 @@ export default function Layout({ children }) {
                   <li key={n}>{n}</li>
                 ))
               ) : (
-                <li className="muted">Memuat nama…</li>
+                <li className="muted">Nama anggota sedang dimuat dari data…</li>
               )}
             </ul>
           </div>
