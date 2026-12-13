@@ -1,21 +1,21 @@
 :root {
-  --surface-primary: #f0f9ff;
+  --surface-primary: #faf6ef;
   --surface-secondary: #ffffff;
   --surface-elevated: #ffffff;
-  --surface-band: #0c4a6e;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-tertiary: #64748b;
-  --border-default: #e0f0f8;
-  --border-subtle: #eff7fb;
-  --accent-primary: #0284c7;
-  --accent-hover: #0369a1;
-  --accent-secondary: #0ea5e9;
-  --status-success: #16a34a;
-  --status-warning: #d97706;
-  --status-error: #dc2626;
-  --glass-tint: rgba(255, 255, 255, 0.82);
-  --shadow-panel: 0 10px 28px rgba(15, 23, 42, 0.06);
+  --surface-band: #f3e6d4;
+  --text-primary: #1c1917;
+  --text-secondary: #57534e;
+  --text-tertiary: #78716c;
+  --border-default: #e8dfd1;
+  --border-subtle: #f1ebe1;
+  --accent-primary: #c2410c;
+  --accent-hover: #9a3412;
+  --accent-secondary: #ea580c;
+  --status-success: #15803d;
+  --status-warning: #b45309;
+  --status-error: #b91c1c;
+  --glass-tint: #fffdf9;
+  --shadow-panel: 0 8px 24px rgba(60, 40, 20, 0.07);
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
@@ -36,23 +36,23 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --surface-primary: #0b1220;
-    --surface-secondary: #111a2e;
-    --surface-elevated: #162038;
-    --surface-band: #082f49;
-    --text-primary: #e2e8f0;
-    --text-secondary: #94a3b8;
-    --text-tertiary: #64748b;
-    --border-default: #1e2a44;
-    --border-subtle: #151f33;
-    --accent-primary: #38bdf8;
-    --accent-hover: #7dd3fc;
-    --accent-secondary: #38bdf8;
+    --surface-primary: #1c1917;
+    --surface-secondary: #292524;
+    --surface-elevated: #44403c;
+    --surface-band: #44403c;
+    --text-primary: #fafaf9;
+    --text-secondary: #d6d3d1;
+    --text-tertiary: #a8a29e;
+    --border-default: #44403c;
+    --border-subtle: #292524;
+    --accent-primary: #fb923c;
+    --accent-hover: #fdba74;
+    --accent-secondary: #fb923c;
     --status-success: #4ade80;
     --status-warning: #fbbf24;
     --status-error: #f87171;
-    --glass-tint: rgba(17, 26, 46, 0.92);
-    --shadow-panel: 0 10px 28px rgba(0, 0, 0, 0.35);
+    --glass-tint: #292524;
+    --shadow-panel: 0 8px 24px rgba(0, 0, 0, 0.35);
   }
 }
 
@@ -184,7 +184,7 @@ a {
   width: 40px;
   height: 40px;
   border-radius: var(--radius-md);
-  background: var(--surface-band);
+  background: var(--accent-primary);
   color: #fff;
   display: grid;
   place-items: center;
@@ -229,7 +229,7 @@ a {
 }
 
 .nav nav a.active {
-  background: var(--surface-band);
+  background: var(--accent-primary);
   color: #fff;
   font-weight: 600;
 }
@@ -361,7 +361,7 @@ input[type="date"]:hover {
   appearance: none;
   border: none;
   cursor: pointer;
-  background: var(--surface-band);
+  background: var(--accent-primary);
   color: #fff;
   font-weight: 600;
   padding: 0.85rem var(--space-5);
@@ -370,7 +370,7 @@ input[type="date"]:hover {
 }
 
 .btn-primary:hover {
-  background: #0e7490;
+  background: var(--accent-hover);
 }
 
 .btn-primary:active {
@@ -393,24 +393,25 @@ input[type="date"]:hover {
 
 .panel-band {
   background: var(--surface-band);
-  border-color: transparent;
-  color: #e0f2fe;
+  border-color: #e0d0b8;
+  color: var(--text-primary);
+  box-shadow: none;
 }
 
 .panel-band .caption,
 .panel-band .muted,
 .panel-band .section-head p {
-  color: #bae6fd;
+  color: var(--text-secondary);
 }
 
 .panel-band h2,
 .panel-band h3,
 .panel-band strong {
-  color: #f0f9ff;
+  color: var(--text-primary);
 }
 
 .panel-band .metric-num {
-  color: #fff;
+  color: var(--text-primary);
 }
 
 .section-head {
@@ -509,17 +510,17 @@ input[type="date"]:hover {
 }
 
 .risk-normal {
-  background: rgba(22, 163, 74, 0.14);
+  background: rgba(21, 128, 61, 0.12);
   color: var(--status-success);
 }
 
 .risk-waspada {
-  background: rgba(217, 119, 6, 0.16);
+  background: rgba(180, 83, 9, 0.14);
   color: var(--status-warning);
 }
 
 .risk-bahaya {
-  background: rgba(220, 38, 38, 0.14);
+  background: rgba(185, 28, 28, 0.12);
   color: var(--status-error);
 }
 
@@ -543,11 +544,12 @@ input[type="date"]:hover {
 .gauge-track {
   width: 18px;
   border-radius: 999px;
-  background: var(--border-default);
+  background: #ebe3d6;
   position: relative;
   overflow: hidden;
   display: flex;
   align-items: flex-end;
+  border: 1px solid var(--border-default);
 }
 
 .gauge-fill {
@@ -637,22 +639,22 @@ input[type="date"]:hover {
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #bae6fd;
+  color: var(--text-secondary);
   padding: var(--space-3) var(--space-2);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  border-bottom: 1px solid #d4c4a8;
 }
 
 .city-table td {
   padding: var(--space-3) var(--space-2);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(60, 40, 20, 0.08);
 }
 
 .city-table tbody tr:hover td {
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.45);
 }
 
 .city-table .mono {
-  color: #f0f9ff;
+  color: var(--text-primary);
 }
 
 .table-wrap {
@@ -682,7 +684,7 @@ td {
 }
 
 tr.row-best td {
-  background: rgba(2, 132, 199, 0.06);
+  background: rgba(194, 65, 12, 0.07);
 }
 
 .metric-strip {
@@ -700,17 +702,16 @@ tr.row-best td {
 
 .metric-tile.is-best {
   background: var(--surface-band);
-  border-color: transparent;
-  color: #e0f2fe;
+  border-color: #d4c4a8;
 }
 
 .metric-tile.is-best .caption,
 .metric-tile.is-best .muted {
-  color: #bae6fd;
+  color: var(--text-secondary);
 }
 
 .metric-tile.is-best .metric-num {
-  color: #fff;
+  color: var(--accent-primary);
 }
 
 .metric-num {
@@ -753,14 +754,14 @@ tr.row-best td {
 .feature-bar {
   height: 8px;
   border-radius: 999px;
-  background: var(--border-default);
+  background: #ebe3d6;
   overflow: hidden;
 }
 
 .feature-fill {
   height: 100%;
   border-radius: 999px;
-  background: var(--surface-band);
+  background: var(--accent-primary);
   width: 0;
   transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -1005,16 +1006,16 @@ tr.row-best td {
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-3) 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(60, 40, 20, 0.1);
   font-size: 0.9375rem;
 }
 
 .city-mobile-row strong {
-  color: #f0f9ff;
+  color: var(--text-primary);
 }
 
 .city-mobile-row .mono {
-  color: #e0f2fe;
+  color: var(--text-secondary);
   font-size: 0.875rem;
 }
 
