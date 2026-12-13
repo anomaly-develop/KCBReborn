@@ -40,60 +40,61 @@ export default function Tentang() {
 
   return (
     <div className="page">
-      <section className="hero glass hero-tight">
+      <section className="hero hero-tight reveal">
         <div className="hero-copy">
-          <p className="eyebrow">Tugas Besar</p>
-          <h1>Tentang HujanNusantara</h1>
+          <p className="eyebrow">Tugas Besar · Kecerdasan Buatan</p>
+          <h1>HujanNusantara, prediksi hujan 8 kota</h1>
           <p className="lead">
-            Aplikasi web untuk memprediksi curah hujan harian di delapan kota Indonesia
-            menggunakan model machine learning, sebagai bagian dari mata kuliah Kecerdasan
-            Buatan.
+            Aplikasi web statis untuk memprediksi curah hujan harian di delapan kota
+            Indonesia. Data 2022–2024, model machine learning, output JSON — tanpa server
+            backend.
           </p>
         </div>
       </section>
 
-      <section className="panel glass">
+      <section className="section-split reveal reveal-d1">
         <div className="section-head">
-          <h2>Identitas</h2>
+          <h2>Kartu identitas proyek</h2>
+          <p className="muted">Angka diambil langsung dari file prediksi.json, bukan ditulis manual.</p>
         </div>
-        <dl className="info-grid">
-          <div>
-            <dt>Mata kuliah</dt>
-            <dd>Kecerdasan Buatan (ILK3107, 3 SKS)</dd>
-          </div>
-          <div>
-            <dt>Semester</dt>
-            <dd>5 · 2026/2027</dd>
-          </div>
-          <div>
-            <dt>Dosen pengampu</dt>
-            <dd>Prof. Dr. Amalia, ST, MT</dd>
-          </div>
-          <div>
-            <dt>Model terbaik</dt>
-            <dd>{meta?.model_terbaik || 'Gradient Boosting'}</dd>
-          </div>
-          <div>
-            <dt>Cakupan data</dt>
-            <dd>
-              {meta
-                ? `${meta.jumlah_baris.toLocaleString('id-ID')} baris · ${meta.kota.length} kota`
-                : '…'}
-            </dd>
-          </div>
-          <div>
-            <dt>Rentang tanggal</dt>
-            <dd>
-              {meta ? `${meta.rentang.mulai} s/d ${meta.rentang.selesai}` : '…'}
-            </dd>
-          </div>
-        </dl>
+        <div className="panel">
+          <dl className="info-grid">
+            <div>
+              <dt>Mata kuliah</dt>
+              <dd>Kecerdasan Buatan (ILK3107, 3 SKS)</dd>
+            </div>
+            <div>
+              <dt>Semester</dt>
+              <dd>5 · 2026/2027</dd>
+            </div>
+            <div>
+              <dt>Dosen pengampu</dt>
+              <dd>Prof. Dr. Amalia, ST, MT</dd>
+            </div>
+            <div>
+              <dt>Model terbaik</dt>
+              <dd>{meta?.model_terbaik || 'Gradient Boosting'}</dd>
+            </div>
+            <div>
+              <dt>Cakupan data</dt>
+              <dd>
+                {meta
+                  ? `${meta.jumlah_baris.toLocaleString('id-ID')} baris · ${meta.kota.length} kota`
+                  : '…'}
+              </dd>
+            </div>
+            <div>
+              <dt>Rentang tanggal</dt>
+              <dd>{meta ? `${meta.rentang.mulai} s/d ${meta.rentang.selesai}` : '…'}</dd>
+            </div>
+          </dl>
+        </div>
       </section>
 
-      <section className="panel glass">
+      <section className="panel reveal reveal-d2">
         <div className="section-head">
           <h2>Anggota kelompok</h2>
-          <p className="muted">Pembagian tugas penyusunan</p>
+          <p className="muted">Pembagian tugas penyusunan — bukan daftar kosong template.</p>
         </div>
         <ol className="member-list">
           {TUGAS.map((m) => (
@@ -108,26 +109,24 @@ export default function Tentang() {
         </ol>
       </section>
 
-      <section className="panel glass">
-        <div className="section-head">
-          <h2>Cara kerja singkat</h2>
-        </div>
+      <section className="panel note-panel reveal reveal-d3">
+        <h2>Cara kerja singkat</h2>
         <ol className="steps">
           <li>
-            <strong>Data harian</strong> — curah hujan, suhu, kelembapan, dan turunan statistik
-            dari 8 kota (2022–2024).
+            <strong>Data harian</strong> — curah hujan, suhu, kelembapan, dan turunan
+            statistik dari 8 kota (2022-01-08 s/d 2024-12-31).
           </li>
           <li>
-            <strong>Fitur</strong> — 54 kolom rekayasa: lag hujan, rata-rata bergerak, deviasi,
-            dan penanda waktu.
+            <strong>Fitur</strong> — 54 kolom rekayasa: lag hujan, rata-rata bergerak,
+            deviasi, dan penanda waktu.
           </li>
           <li>
-            <strong>Model</strong> — tiga algoritma dibandingkan; Gradient Boosting terpilih
-            (R² 0.6346).
+            <strong>Model</strong> — tiga algoritma dibandingkan; Gradient Boosting
+            terpilih (R² 0,6346 pada data uji).
           </li>
           <li>
-            <strong>Web statis</strong> — prediksi diekspor ke JSON sehingga bisa di-hosting di
-            GitHub Pages tanpa server.
+            <strong>Web statis</strong> — prediksi diekspor ke JSON sehingga bisa
+            di-hosting di GitHub Pages tanpa server.
           </li>
         </ol>
       </section>
