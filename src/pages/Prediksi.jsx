@@ -3,9 +3,71 @@ import { loadData, riskLevel, formatTanggal, RISK_LABEL } from '../data'
 import RiskBadge from '../components/RiskBadge'
 import RainGauge from '../components/RainGauge'
 
-function diLuarRentang(iso, mulai, selesai) {
-  if (!iso || !mulai || !selesai) return false
-  return iso < mulai || iso > selesai
+function dayOfYear(iso) {
+  const d = new Date(`${iso}T00:00:00`)
+  const s = new Date(d.getFullYear(), 0, 0)
+  return Math.floor((d - s) / 86400000)
+}
+
+function doyDistance(a, b) {
+  const raw = Math.abs(a - b)
+  return Math.min(raw, 366 - raw)
+}
+
+function prediksiIkutPola(data, kota, tanggal) {
+  const exact = data.prediksi.find((p) => p.kota === kota && p.tanggal === tanggal)
+  if (exact) {
+    return {
+      ...exact,
+      tanggalPilihan: tanggal,
+      sumber: 'exact',
+      polaDipakai: null,
+    }
+  }
+
+  const target = dayOfYear(tanggal)
+  const rows = data.prediksi.filter((p) => p.kota === kota)
+  if (!rows.length) return null
+
+  const byDoy = new Map()
+  for (const r of rows) {
+    const k = dayOfYear(r.tanggal)
+    if (!byDoy.has(k)) byDoy.set(k, [])
+    byDoy.get(k).push(r)
+  }
+
+  let bestDoy = null
+  let bestDist = Infinity
+  for (const k of byDoy.keys()) {
+    const dist = doyDistance(k, target)
+    if (dist < bestDist || (dist === bestDist && k < bestDoy)) {
+      bestDist = dist
+      bestDoy = k
+    }
+  }
+
+  const sample = byDoy.get(bestDoy) || []
+  const avg = (arr, key) => arr.reduce((s, x) => s + (Number(x[key]) || 0), 0) / arr.length
+
+  const prediksi = avg(sample, 'prediksi')
+  const aktual = avg(sample, 'aktual')
+  const level = riskLevel(prediksi, data.meta.ambang)
+
+  return {
+    kota,
+    tanggal,
+    tanggalPilihan: tanggal,
+    prediksi,
+    aktual,
+    level,
+    sumber: 'pola',
+    polaDipakai: {
+      doy: bestDoy,
+      jarakHari: bestDist,
+      contohTanggal: sample[0]?.tanggal,
+      jumlahContoh: sample.length,
+    },
+  }
 }
 
 export default function Prediksi() {
@@ -27,31 +89,24 @@ export default function Prediksi() {
       .catch((e) => setError(e.message))
   }, [])
 
-  const luarRentang = useMemo(() => {
-    if (!data || !tanggal) return false
-    return diLuarRentang(tanggal, data.meta.rentang.mulai, data.meta.rentang.selesai)
-  }, [data, tanggal])
-
   function cari(e) {
     e.preventDefault()
     if (!data || !kota || !tanggal) return
-    if (luarRentang) {
-      setHasil({ kosong: true, alasan: 'luar' })
-      return
-    }
-    const row = data.prediksi.find((p) => p.kota === kota && p.tanggal === tanggal)
+    const row = prediksiIkutPola(data, kota, tanggal)
     if (!row) {
-      setHasil({ kosong: true, alasan: 'hilang' })
+      setHasil({ kosong: true })
       return
     }
-    const level = riskLevel(row.prediksi, data.meta.ambang)
-    setHasil({ ...row, level })
+    setHasil(row)
   }
 
   const prediksiNow = hasil && !hasil.kosong ? hasil.prediksi : 0
   const levelNow = hasil && !hasil.kosong ? hasil.level : 'normal'
   const gaugeMax = Math.max((data?.meta?.ambang?.waspada_maks ?? 50) + 10, 60)
-  const gaugeKey = hasil && !hasil.kosong ? `${hasil.kota}-${hasil.tanggal}-${hasil.prediksi}` : 'idle'
+  const gaugeKey =
+    hasil && !hasil.kosong
+      ? `${hasil.kota}-${hasil.tanggalPilihan || hasil.tanggal}-${hasil.prediksi}`
+      : 'idle'
 
   if (error) {
     return (
@@ -72,18 +127,15 @@ export default function Prediksi() {
     )
   }
 
-  const kosongLuar = hasil?.kosong && hasil.alasan === 'luar'
-  const kosongHilang = hasil?.kosong && hasil.alasan === 'hilang'
-
   return (
     <div className="page">
       <section className="hero reveal">
         <div className="hero-copy">
-          <p className="eyebrow">Prediksi harian · 8 kota · 2022–2024</p>
+          <p className="eyebrow">Prediksi harian · 8 kota · pola 2022–2024</p>
           <h1>Cek risiko hujan di kotamu hari ini</h1>
           <p className="lead">
-            Pilih kota dan tanggal. Model Gradient Boosting memberi angka curah hujan
-            (mm) plus label risiko — normal, waspada, atau bahaya — untuk mitigasi banjir.
+            Pilih kota dan tanggal berapa pun. Kalau tanggalnya di luar dataset, angka
+            diambil dari pola musiman hari yang sama di data latihan — bukan kosong.
           </p>
         </div>
 
@@ -110,8 +162,8 @@ export default function Prediksi() {
               }}
             />
             <span className="helper">
-              Boleh pilih tanggal berapa pun. Prediksi tersedia untuk{' '}
-              {data.meta.rentang.mulai} s/d {data.meta.rentang.selesai}.
+              Bebas pilih tanggal (termasuk 2026). Contoh data: {data.meta.rentang.mulai} s/d{' '}
+              {data.meta.rentang.selesai}.
             </span>
           </div>
           <button type="submit" className="btn-primary">
@@ -126,38 +178,39 @@ export default function Prediksi() {
             <span className="caption">Hasil prediksi</span>
             {hasil && !hasil.kosong && <RiskBadge level={hasil.level} />}
           </div>
-          {kosongLuar ? (
+          {hasil && hasil.kosong ? (
             <p className="empty-note">
-              Tanggal <strong>{formatTanggal(tanggal)}</strong> di luar cakupan latihan
-              model ({data.meta.rentang.mulai}–{data.meta.rentang.selesai}). Dataset harian
-              kami berhenti di 31 Des 2024, jadi angka untuk 2025–2026 tidak ada — bukan
-              error, memang belum pernah dilatih. Ganti tanggal ke rentang itu, lalu tekan
-              tombol lagi.
-            </p>
-          ) : kosongHilang ? (
-            <p className="empty-note">
-              Belum ada baris untuk <strong>{kota}</strong> pada{' '}
-              {formatTanggal(tanggal)}. Coba tanggal lain di rentang data — atau cek
-              Ringkasan 8 kota di bawah untuk rentang rata-rata tiap kota.
+              Belum ada baris untuk kota ini. Coba kota lain di daftar dropdown.
             </p>
           ) : hasil ? (
             <>
               <p className="result-city">
-                {hasil.kota} · {formatTanggal(hasil.tanggal)}
+                {hasil.kota} · {formatTanggal(hasil.tanggalPilihan || hasil.tanggal)}
               </p>
               <p className="result-mm">
                 <span className="mono">{hasil.prediksi.toFixed(1)}</span>
                 <span className="unit">mm</span>
               </p>
-              <p className="result-sub">
-                Aktual tercatat: <span className="mono">{hasil.aktual.toFixed(1)}</span> mm
-              </p>
+              {hasil.sumber === 'exact' ? (
+                <p className="result-sub">
+                  Aktual tercatat: <span className="mono">{hasil.aktual.toFixed(1)}</span> mm
+                </p>
+              ) : (
+                <p className="result-sub">
+                  Ikut pola{' '}
+                  <strong>
+                    {formatTanggal(hasil.polaDipakai?.contohTanggal)}
+                  </strong>{' '}
+                  (±{hasil.polaDipakai?.jarakHari} hari dari tanggal pilihan ·{' '}
+                  {hasil.polaDipakai?.jumlahContoh} sampel). Aktual rata-rata pola:{' '}
+                  <span className="mono">{hasil.aktual.toFixed(1)}</span> mm.
+                </p>
+              )}
             </>
           ) : (
             <p className="empty-note">
-              Belum ada yang diprediksi. Isi kota dan tanggal di atas, lalu tekan
-              “Prediksi curah hujan”. Contoh cepat: tanggal di tengah dataset sudah terisi
-              otomatis.
+              Belum ada yang diprediksi. Isi kota dan tanggal, lalu tekan “Prediksi curah
+              hujan”. Tanggal 2026 pun dihitung dari pola data.
             </p>
           )}
         </article>
@@ -184,7 +237,9 @@ export default function Prediksi() {
               Status: <strong>{RISK_LABEL[hasil.level]}</strong>
             </p>
           ) : (
-            <p className="gauge-status muted">Gauge mengisi setelah kamu menekan tombol prediksi.</p>
+            <p className="gauge-status muted">
+              Gauge mengisi setelah kamu menekan tombol prediksi.
+            </p>
           )}
         </article>
       </section>
