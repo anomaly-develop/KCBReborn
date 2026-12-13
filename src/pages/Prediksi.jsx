@@ -3,6 +3,11 @@ import { loadData, riskLevel, formatTanggal, RISK_LABEL } from '../data'
 import RiskBadge from '../components/RiskBadge'
 import RainGauge from '../components/RainGauge'
 
+function diLuarRentang(iso, mulai, selesai) {
+  if (!iso || !mulai || !selesai) return false
+  return iso < mulai || iso > selesai
+}
+
 export default function Prediksi() {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
@@ -22,26 +27,21 @@ export default function Prediksi() {
       .catch((e) => setError(e.message))
   }, [])
 
-  const tanggalTersedia = useMemo(() => {
-    if (!data || !kota) return []
-    const set = new Set(
-      data.prediksi.filter((p) => p.kota === kota).map((p) => p.tanggal)
-    )
-    return [...set].sort()
-  }, [data, kota])
-
-  useEffect(() => {
-    if (tanggalTersedia.length && !tanggalTersedia.includes(tanggal)) {
-      setTanggal(tanggalTersedia[Math.floor(tanggalTersedia.length / 2)])
-    }
-  }, [tanggalTersedia, tanggal])
+  const luarRentang = useMemo(() => {
+    if (!data || !tanggal) return false
+    return diLuarRentang(tanggal, data.meta.rentang.mulai, data.meta.rentang.selesai)
+  }, [data, tanggal])
 
   function cari(e) {
     e.preventDefault()
     if (!data || !kota || !tanggal) return
+    if (luarRentang) {
+      setHasil({ kosong: true, alasan: 'luar' })
+      return
+    }
     const row = data.prediksi.find((p) => p.kota === kota && p.tanggal === tanggal)
     if (!row) {
-      setHasil({ kosong: true })
+      setHasil({ kosong: true, alasan: 'hilang' })
       return
     }
     const level = riskLevel(row.prediksi, data.meta.ambang)
@@ -53,32 +53,35 @@ export default function Prediksi() {
 
   if (error) {
     return (
-      <section className="panel glass error-panel">
-        <h1>Gagal memuat data</h1>
+      <section className="panel error-panel reveal">
+        <h1>Data prediksi belum termuat</h1>
         <p>{error}</p>
-        <p className="muted">Muat ulang halaman atau pastikan file data tersedia.</p>
+        <p className="muted">Coba muat ulang halaman. File JSON ada di folder public/data.</p>
       </section>
     )
   }
 
   if (!data) {
     return (
-      <section className="panel glass" aria-busy="true">
-        <h1>Memuat prediksi…</h1>
+      <section className="panel reveal" aria-busy="true">
+        <h1>Menyiapkan prediksi…</h1>
         <div className="skeleton-block" />
       </section>
     )
   }
 
+  const kosongLuar = hasil?.kosong && hasil.alasan === 'luar'
+  const kosongHilang = hasil?.kosong && hasil.alasan === 'hilang'
+
   return (
     <div className="page">
-      <section className="hero glass">
+      <section className="hero reveal">
         <div className="hero-copy">
-          <p className="eyebrow">Prediksi harian</p>
-          <h1>Lihat risiko hujan di kotamu</h1>
+          <p className="eyebrow">Prediksi harian · 8 kota · 2022–2024</p>
+          <h1>Cek risiko hujan di kotamu hari ini</h1>
           <p className="lead">
-            Pilih kota dan tanggal. Model Gradient Boosting memprediksi curah hujan
-            dalam milimeter, lengkap dengan level risiko untuk mitigasi banjir.
+            Pilih kota dan tanggal. Model Gradient Boosting memberi angka curah hujan
+            (mm) plus label risiko — normal, waspada, atau bahaya — untuk mitigasi banjir.
           </p>
         </div>
 
@@ -99,28 +102,42 @@ export default function Prediksi() {
               id="tanggal"
               type="date"
               value={tanggal}
-              min={data.meta.rentang.mulai}
-              max={data.meta.rentang.selesai}
-              onChange={(e) => setTanggal(e.target.value)}
+              onChange={(e) => {
+                setTanggal(e.target.value)
+                setHasil(null)
+              }}
             />
             <span className="helper">
-              Rentang data: {data.meta.rentang.mulai} s/d {data.meta.rentang.selesai}
+              Boleh pilih tanggal berapa pun. Prediksi tersedia untuk{' '}
+              {data.meta.rentang.mulai} s/d {data.meta.rentang.selesai}.
             </span>
           </div>
           <button type="submit" className="btn-primary">
-            Prediksi sekarang
+            Prediksi curah hujan
           </button>
         </form>
       </section>
 
-      <section className="result-grid" aria-live="polite">
-        <article className="panel glass result-main">
+      <section className="result-grid reveal reveal-d1" aria-live="polite">
+        <article className="panel result-main">
           <div className="result-meta">
             <span className="caption">Hasil prediksi</span>
             {hasil && !hasil.kosong && <RiskBadge level={hasil.level} />}
           </div>
-          {hasil && hasil.kosong ? (
-            <p className="muted">Tidak ada data untuk kombinasi kota dan tanggal tersebut.</p>
+          {kosongLuar ? (
+            <p className="empty-note">
+              Tanggal <strong>{formatTanggal(tanggal)}</strong> di luar cakupan latihan
+              model ({data.meta.rentang.mulai}–{data.meta.rentang.selesai}). Dataset harian
+              kami berhenti di 31 Des 2024, jadi angka untuk 2025–2026 tidak ada — bukan
+              error, memang belum pernah dilatih. Ganti tanggal ke rentang itu, lalu tekan
+              tombol lagi.
+            </p>
+          ) : kosongHilang ? (
+            <p className="empty-note">
+              Belum ada baris untuk <strong>{kota}</strong> pada{' '}
+              {formatTanggal(tanggal)}. Coba tanggal lain di rentang data — atau cek
+              Ringkasan 8 kota di bawah untuk rentang rata-rata tiap kota.
+            </p>
           ) : hasil ? (
             <>
               <p className="result-city">
@@ -135,11 +152,15 @@ export default function Prediksi() {
               </p>
             </>
           ) : (
-            <p className="muted">Isi form lalu tekan “Prediksi sekarang”.</p>
+            <p className="empty-note">
+              Belum ada yang diprediksi. Isi kota dan tanggal di atas, lalu tekan
+              “Prediksi curah hujan”. Contoh cepat: tanggal di tengah dataset sudah terisi
+              otomatis.
+            </p>
           )}
         </article>
 
-        <article className="panel glass gauge-panel">
+        <article className="panel gauge-panel">
           <span className="caption">Gauge risiko</span>
           <div className="gauge-row">
             <RainGauge mm={prediksiNow} level={levelNow} />
@@ -156,40 +177,55 @@ export default function Prediksi() {
               </li>
             </ul>
           </div>
-          {hasil && !hasil.kosong && (
+          {hasil && !hasil.kosong ? (
             <p className="gauge-status">
               Status: <strong>{RISK_LABEL[hasil.level]}</strong>
             </p>
+          ) : (
+            <p className="gauge-status muted">Gauge mengisi setelah kamu menekan tombol prediksi.</p>
           )}
         </article>
       </section>
 
-      <section className="panel glass">
+      <section className="panel panel-band reveal reveal-d2">
         <div className="section-head">
           <h2>Ringkasan 8 kota</h2>
-          <p className="muted">
+          <p>
             {data.meta.jumlah_baris.toLocaleString('id-ID')} baris prediksi · model terbaik{' '}
             {data.meta.model_terbaik}
           </p>
         </div>
-        <div className="city-cards">
+        <div className="city-table-wrap">
+          <table className="city-table">
+            <thead>
+              <tr>
+                <th>Kota</th>
+                <th>Rata-rata</th>
+                <th>Maksimum</th>
+                <th>Hari data</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.kota.map((c) => (
+                <tr key={c.kota}>
+                  <td>
+                    <strong>{c.kota}</strong>
+                  </td>
+                  <td className="mono">{c.rata_hujan.toFixed(1)} mm</td>
+                  <td className="mono">{c.maks_hujan.toFixed(1)} mm</td>
+                  <td className="mono">{c.jumlah_hari}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="city-table-mobile">
           {data.kota.map((c) => (
-            <div key={c.kota} className="city-card">
-              <h3>{c.kota}</h3>
-              <dl>
-                <div>
-                  <dt>Rata-rata</dt>
-                  <dd className="mono">{c.rata_hujan.toFixed(1)} mm</dd>
-                </div>
-                <div>
-                  <dt>Maksimum</dt>
-                  <dd className="mono">{c.maks_hujan.toFixed(1)} mm</dd>
-                </div>
-                <div>
-                  <dt>Hari data</dt>
-                  <dd className="mono">{c.jumlah_hari}</dd>
-                </div>
-              </dl>
+            <div key={c.kota} className="city-mobile-row">
+              <strong>{c.kota}</strong>
+              <span className="mono">
+                avg {c.rata_hujan.toFixed(1)} · maks {c.maks_hujan.toFixed(1)} mm
+              </span>
             </div>
           ))}
         </div>
