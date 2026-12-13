@@ -162,7 +162,7 @@ export default function Prediksi() {
               }}
             />
             <span className="helper">
-              Bebas pilih tanggal (termasuk 2026). Contoh data: {data.meta.rentang.mulai} s/d{' '}
+              Contoh data: {data.meta.rentang.mulai} s/d{' '}
               {data.meta.rentang.selesai}.
             </span>
           </div>
@@ -210,7 +210,7 @@ export default function Prediksi() {
           ) : (
             <p className="empty-note">
               Belum ada yang diprediksi. Isi kota dan tanggal, lalu tekan “Prediksi curah
-              hujan”. Tanggal 2026 pun dihitung dari pola data.
+              hujan”.
             </p>
           )}
         </article>
