@@ -50,6 +50,8 @@ export default function Prediksi() {
 
   const prediksiNow = hasil && !hasil.kosong ? hasil.prediksi : 0
   const levelNow = hasil && !hasil.kosong ? hasil.level : 'normal'
+  const gaugeMax = Math.max((data?.meta?.ambang?.waspada_maks ?? 50) + 10, 60)
+  const gaugeKey = hasil && !hasil.kosong ? `${hasil.kota}-${hasil.tanggal}-${hasil.prediksi}` : 'idle'
 
   if (error) {
     return (
@@ -163,7 +165,7 @@ export default function Prediksi() {
         <article className="panel gauge-panel">
           <span className="caption">Gauge risiko</span>
           <div className="gauge-row">
-            <RainGauge mm={prediksiNow} level={levelNow} />
+            <RainGauge key={gaugeKey} mm={prediksiNow} level={levelNow} max={gaugeMax} />
             <ul className="threshold-list">
               <li>
                 <span className="dot normal" /> Normal ≤ {data.meta.ambang.normal_maks} mm
