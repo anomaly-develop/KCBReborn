@@ -134,7 +134,7 @@ export default function Prediksi() {
           <p className="eyebrow">Prediksi harian · 8 kota · pola 2022–2024</p>
           <h1>Cek risiko hujan di kotamu hari ini</h1>
           <p className="lead">
-            Pilih kota dan tanggal berapa pun. Kalau tanggalnya di luar dataset, angka
+            Pilih kota dan tanggal berapa pun. Angka
             berupa prediksi berdasarkan pola musiman tahun 2022-2024.
           </p>
         </div>
