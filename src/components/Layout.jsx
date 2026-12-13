@@ -52,8 +52,7 @@ export default function Layout({ children }) {
           <div>
             <strong>HujanNusantara</strong>
             <p>
-              Tugas Besar Kecerdasan Buatan — prediksi curah hujan untuk mitigasi banjir.
-              Data latihan 8 Jan 2022–31 Des 2024; angka 2025 ke atas tidak diprediksi.
+              Tugas Besar Kecerdasan Buatan. prediksi curah hujan untuk mitigasi banjir.
             </p>
             <p className="footer-meta">
               © {new Date().getFullYear()} Kelompok HujanNusantara · ILK3107 · hosting
