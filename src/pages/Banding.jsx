@@ -36,7 +36,7 @@ export default function Banding() {
       <section className="panel error-panel reveal">
         <h1>Metrik belum termuat</h1>
         <p>{error}</p>
-        <p className="muted">Muat ulang halaman — file data ada di public/data/prediksi.json.</p>
+        <p className="muted">Muat ulang halaman, file data ada di public/data/prediksi.json.</p>
       </section>
     )
   }
