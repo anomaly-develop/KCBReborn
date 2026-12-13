@@ -52,7 +52,7 @@ export default function Layout({ children }) {
           <div>
             <strong>HujanNusantara</strong>
             <p>
-              Tugas Besar Kecerdasan Buatan. prediksi curah hujan untuk mitigasi banjir.
+              Prediksi curah hujan untuk mitigasi banjir.
             </p>
             <p className="footer-meta">
               © {new Date().getFullYear()} Kelompok HujanNusantara · ILK3107 · hosting
